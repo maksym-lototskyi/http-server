@@ -1,0 +1,7 @@
+POST /path HTTP/1.1
+Host: example.com/greed
+Connection: keep-alive
+
+{
+
+}
