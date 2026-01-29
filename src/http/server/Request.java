@@ -1,3 +1,5 @@
+package http.server;
+
 import java.util.*;
 
 public class Request {
@@ -83,7 +85,7 @@ public class Request {
 
     @Override
     public String toString() {
-        return "Request{" +
+        return "http.server.Request{" +
                 "path='" + path + '\'' +
                 ", method=" + method +
                 ", headers=" + headers +

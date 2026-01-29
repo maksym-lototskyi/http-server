@@ -1,8 +1,9 @@
+package http.server;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.Socket;
-import java.util.List;
 import java.util.concurrent.*;
 
 public class ConnectionHandler implements Runnable{
@@ -21,16 +22,11 @@ public class ConnectionHandler implements Runnable{
                 Request request = parser.parseRequest();
                 if (request == null) break;
 
-                Future<Response> future =
-                        WORKERS.submit(new RequestHandlerStrategy(request));
-
-                Response res = future.get();
-
-                writeResponse(out, res);
+                WORKERS.submit(() -> new RequestHandler().handle(request, new Response.ResponseBuilder(request, out)));
 
                 if (shouldClose(request)) break;
             }
-        } catch (IOException | InterruptedException | ExecutionException e) {
+        } catch (IOException e) {
 
         } finally {
             try {
@@ -39,10 +35,6 @@ public class ConnectionHandler implements Runnable{
             } catch (IOException e) {
             }
         }
-    }
-
-    private void writeResponse(OutputStream out, Response response) throws IOException {
-        out.write((response.requestLine() + "\r\nContent-Length: 9\r\nContent-type: text/plain\r\n\r\n" + "Some data").getBytes());
     }
 
     private boolean shouldClose(Request request) {

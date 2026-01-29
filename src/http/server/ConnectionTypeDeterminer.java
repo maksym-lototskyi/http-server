@@ -1,3 +1,5 @@
+package http.server;
+
 import java.util.List;
 
 public class ConnectionTypeDeterminer {

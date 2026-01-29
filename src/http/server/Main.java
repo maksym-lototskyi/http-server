@@ -1,3 +1,7 @@
+package http.server;
+
+import http.server.Server;
+
 import java.io.IOException;
 
 public class Main {

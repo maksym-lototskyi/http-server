@@ -1,3 +1,5 @@
+package http.server;
+
 import java.io.IOException;
 
 public class RequestHandler {

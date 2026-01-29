@@ -1,3 +1,5 @@
+package http.server;
+
 public enum HttpVersion {
     ONE("HTTP/1.0"), ONE_DOT_ONE("HTTP/1.1");
 

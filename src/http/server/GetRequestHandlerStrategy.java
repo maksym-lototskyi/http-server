@@ -1,3 +1,5 @@
+package http.server;
+
 public class GetRequestHandlerStrategy implements RequestHandlerStrategy {
 
     @Override

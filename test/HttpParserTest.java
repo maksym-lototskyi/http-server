@@ -1,11 +1,12 @@
+import http.server.HttpParser;
+import http.server.HttpVersion;
+import http.server.Request;
 import org.junit.jupiter.api.Test;
 
 import java.io.*;
 import java.nio.charset.StandardCharsets;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -28,7 +29,7 @@ class HttpParserTest {
                         "\r\n" +
                         "hello";
 
-        Request expected = new Request.RequestBuilder("POST", "/test")
+        Request expected = new Request.RequestBuilder("POST", "/test", HttpVersion.ONE_DOT_ONE)
                 .headers(Map.of(
                         "host", List.of("example.com"),
                         "content-length", List.of("5")
@@ -51,7 +52,7 @@ class HttpParserTest {
                         "\r\n" +
                         "hello";
 
-        Request expected = new Request.RequestBuilder("POST", "/test")
+        Request expected = new Request.RequestBuilder("POST", "/test", HttpVersion.ONE_DOT_ONE)
                 .headers(Map.of(
                         "host", List.of("example.com")
                 ))
@@ -74,7 +75,7 @@ class HttpParserTest {
                         "\r\n" +
                         "hello";
 
-        Request expected = new Request.RequestBuilder("POST", "/test")
+        Request expected = new Request.RequestBuilder("POST", "/test", HttpVersion.ONE_DOT_ONE)
                 .headers(Map.of(
                         "host", List.of("example.com"),
                         "content-length", List.of("4")

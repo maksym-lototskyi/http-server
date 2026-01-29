@@ -1,6 +1,6 @@
 POST /path HTTP/1.1
 Host: example.com/greed
-ConnectionHandler: keep-alive
+http.server.ConnectionHandler: keep-alive
 
 {
 
