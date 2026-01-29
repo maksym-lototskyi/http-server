@@ -3,49 +3,63 @@ import java.util.*;
 public class Request {
     private final String path;
     private final String method;
-    private Map<String, List<String>> headers;
-    private byte[] body;
+    private final HttpVersion httpVersion;
+    private final Map<String, List<String>> headers;
+    private final byte[] body;
 
-    private Request(String method, String path){
+    private Request(String method, String path, HttpVersion httpVersion, Map<String, List<String>> headers, byte[] body){
         if(!method.matches("^[!#$%&'*+\\-.^_`|~0-9A-Za-z]+$"))
             throw new IllegalArgumentException("HTTP method contains invalid characters");
         if(path == null)
             throw new IllegalArgumentException("Path cannot be null");
+        if(httpVersion == null) throw new IllegalArgumentException("HTTP version must not be null");
 
+        this.httpVersion = httpVersion;
         this.path = path;
         this.method = method.toUpperCase(Locale.ROOT);
+        this.headers = Map.copyOf(headers);
+        this.body = body;
     }
 
     public static class RequestBuilder{
-        private final Request request;
+        private final String path;
+        private final String method;
+        private final HttpVersion version;
+        private Map<String, List<String>> headers;
+        private byte[] body;
 
-        public RequestBuilder(String method, String path) {
-            this.request = new Request(method, path);
+        public RequestBuilder(String method, String path, HttpVersion version) {
+            this.path = path;
+            this.version = version;
+            this.method = method;
         }
 
         public RequestBuilder headers(Map<String, List<String>> headers){
-            if(headers == null) request.headers = Map.of();
+            if(headers == null) this.headers = Map.of();
             else{
                 Map<String, List<String>> headersCopy = new HashMap<>();
                 for(Map.Entry<String, List<String>> e : headers.entrySet()){
-                    headersCopy.put(e.getKey(), List.copyOf(e.getValue()));
+                    headersCopy.put(e.getKey().toLowerCase(Locale.ROOT), List.copyOf(e.getValue()));
                 }
-                request.headers = headersCopy;
+                this.headers = headersCopy;
             }
             return this;
         }
 
         public RequestBuilder body(byte[] body) {
-            request.body = body == null ? null : body.clone();
+            this.body = body == null ? null : body.clone();
             return this;
         }
 
         public Request build(){
-            if(request.headers == null) request.headers = Map.of();
-            return request;
+            if(headers == null) headers = Map.of();
+            return new Request(method, path, version, headers, body);
         }
     }
 
+    public HttpVersion getHttpVersion(){
+        return httpVersion;
+    }
     public String getPath() {
         return path;
     }
@@ -58,9 +72,14 @@ public class Request {
         return Map.copyOf(headers);
     }
 
-    public Optional<byte[]> getBody() {
-        return body == null ? Optional.empty() : Optional.of(Arrays.copyOf(body, body.length));
+    public boolean hasBody() {
+        return body != null;
     }
+
+    public byte[] getBody() {
+        return body == null ? new byte[0] : body.clone();
+    }
+
 
     @Override
     public String toString() {
