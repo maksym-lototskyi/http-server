@@ -1,20 +1,13 @@
-import java.util.concurrent.Callable;
+import java.io.IOException;
 
-public class RequestHandler implements Callable<Response> {
-    private final Request request;
-
-    public RequestHandler(Request request) {
-        this.request = request;
+public class RequestHandler {
+    private static final String ORIGIN = "C:/Users/maks9/";
+    public void handle(Request request, Response.ResponseBuilder responseBuilder){
+        switch (request.getMethod()){
+        }
     }
 
-    @Override
-    public Response call() throws Exception {
-        try {
-            Thread.sleep(400);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-        }
-        Response response = new Response("HTTP/1.1 200 OK");
-        return response;
+    private void doGet(Request request, Response.ResponseBuilder builder) throws IOException {
+
     }
 }

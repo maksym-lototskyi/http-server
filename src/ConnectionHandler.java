@@ -22,7 +22,7 @@ public class ConnectionHandler implements Runnable{
                 if (request == null) break;
 
                 Future<Response> future =
-                        WORKERS.submit(new RequestHandler(request));
+                        WORKERS.submit(new RequestHandlerStrategy(request));
 
                 Response res = future.get();
 
@@ -46,21 +46,7 @@ public class ConnectionHandler implements Runnable{
     }
 
     private boolean shouldClose(Request request) {
-        HttpVersion version = request.getHttpVersion();
-        List<String> connectionModes = request.getHeaders().get("connection");
-
-        return switch (version){
-            case ONE -> {
-                if(connectionModes == null) yield true;
-                if(connectionModes.size() == 1) yield !connectionModes.getFirst().equalsIgnoreCase("keep-alive");
-                yield true;
-            }
-            case ONE_DOT_ONE -> {
-                if(connectionModes == null) yield false;
-                if(connectionModes.size() == 1) yield connectionModes.getFirst().equalsIgnoreCase("close");
-                yield false;
-            }
-        };
+       return ConnectionTypeDeterminer.isClose(request);
     }
 
     public boolean isClosed(){
