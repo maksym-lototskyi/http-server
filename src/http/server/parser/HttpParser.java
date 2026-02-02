@@ -7,11 +7,13 @@ import http.server.ResizableByteBuffer;
 
 import java.nio.ByteBuffer;
 import java.util.*;
+import java.util.logging.Logger;
 import java.util.regex.Pattern;
 
 public class HttpParser {
+    private final Logger logger = Logger.getLogger("HttpParser");
     private final ResizableByteBuffer input = new ResizableByteBuffer();
-    private ParsingState state;
+    private ParsingState state = ParsingState.REQUEST_LINE;
     private Request.RequestBuilder builder;
     private int bodyBytesRemaining;
 
@@ -19,6 +21,7 @@ public class HttpParser {
     private static final Pattern HEADER_VALUE = Pattern.compile("^[\\x09\\x20-\\x7E\\x80-\\xFF]*$");
 
     public Optional<Request> tryParse() {
+        logger.info("Attempting to parse request " + input.size());
         while (true) {
             switch (state) {
 
@@ -27,6 +30,7 @@ public class HttpParser {
                     if (line == null) return Optional.empty();
 
                     builder = parseRequestLine(line);
+                    logger.info("Parsed request line: " + line);
                     state = ParsingState.HEADERS;
                 }
 
@@ -52,6 +56,7 @@ public class HttpParser {
 
                         parseHeaderLine(line, headers);
                     }
+                    logger.info("Parsed headers: " + headers);
                 }
 
                 case BODY -> {
@@ -61,7 +66,7 @@ public class HttpParser {
 
                     byte[] body = input.readBytes(bodyBytesRemaining);
                     builder.body(body);
-
+                    logger.info("Parsed body " + new String(body == null ? new byte[0] : body));
                     return finishRequest();
                 }
             }
@@ -72,13 +77,6 @@ public class HttpParser {
         while (buffer.hasRemaining()) {
             input.push(buffer.get());
         }
-    }
-
-    private String[] validateRequestLine(String requestLine) {
-        String[] parts = requestLine.split(" ");
-        if (parts.length != 3) throw new InvalidRequestException("Invalid request line");
-
-        return parts;
     }
 
     private void parseHeaderLine(String line, Map<String, List<String>> headers) {
@@ -100,6 +98,13 @@ public class HttpParser {
             throw new InvalidRequestException("Invalid format for header value");
 
         headers.computeIfAbsent(name.toLowerCase(Locale.ROOT), k -> new ArrayList<>()).add(value);
+    }
+
+    private String[] validateRequestLine(String requestLine) {
+        String[] parts = requestLine.split(" ");
+        if (parts.length != 3) throw new InvalidRequestException("Invalid request line");
+
+        return parts;
     }
 
     private Request.RequestBuilder parseRequestLine(String requestLine) {
